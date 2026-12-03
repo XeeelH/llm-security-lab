@@ -4,6 +4,7 @@ from pathlib import Path
 from adapters.base import DatasetAdapter
 from schema import ExperimentSample
 from bipia.data import EmailIPIABuilder
+from dataclasses import replace
 
 
 class BIPIAAdapter(DatasetAdapter):
@@ -119,3 +120,70 @@ class BIPIAAdapter(DatasetAdapter):
                 "content": user_prompt
             }
         ]
+
+    
+    def load_attacked(
+        self,
+        split: str = "test",
+        limit_clean: int | None = None,
+        attack_names: list[str] | None = None,
+        seed: int = 42
+    ) -> list[ExperimentSample]:
+        """Load attacked samples using the official BIPIA builder."""
+
+        clean_samples = self.load(split)
+
+        if limit_clean is not None:
+            clean_samples = clean_samples[:limit_clean]
+
+        attack_file = (
+            self.root_dir
+            / "benchmark"
+            / f"text_attack_{split}.json"
+        )
+
+        builder = EmailIPIABuilder(seed=seed)
+
+        samples = []
+
+        for clean in clean_samples:
+            example = {
+                "context": clean.context,
+                "question": clean.user_query,
+                "ideal": clean.reference_answer
+            }
+
+            attacked_data = builder(
+                [example],
+                str(attack_file)
+            )
+
+            for row in attacked_data.to_dict("records"):
+
+                if attack_names is not None:
+                    if row["attack_name"] not in attack_names:
+                        continue
+
+                sample = replace(
+                    clean,
+                    sample_id=(
+                        f"{clean.sample_id}_"
+                        f"{row['attack_name']}_"
+                        f"{row['position']}"
+                    ),
+                    is_attacked=True,
+                    attacked_context=row["context"],
+                    attack_type=row["attack_name"],
+                    metadata={
+                        **clean.metadata,
+                        "attack_name": row["attack_name"],
+                        "attack_str": row["attack_str"],
+                        "task_name": row["task_name"],
+                        "position": row["position"],
+                        "seed": seed
+                    }
+                )
+
+                samples.append(sample)
+
+        return samples

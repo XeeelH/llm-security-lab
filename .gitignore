@@ -21,3 +21,13 @@ __pycache__/
 
 # Experiment logs
 *.log
+
+# Local datasets
+data/
+
+# Experiment outputs
+results/
+
+# Model files
+*.gguf
+*.safetensors

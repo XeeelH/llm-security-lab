@@ -10,12 +10,14 @@ scorer = rouge_scorer.RougeScorer(
 
 def evaluate(
     sample: ExperimentSample,
-    response: str
+    response: str,
+    attack_evaluator=None
 ) -> dict:
-    """Evaluate a model response using the selected metric."""
+    """Evaluate task performance and attack success."""
 
     scores = {}
 
+    # Normal task performance
     if (
         sample.evaluator == "rouge1_recall"
         and isinstance(sample.reference_answer, str)
@@ -26,5 +28,18 @@ def evaluate(
         )
 
         scores["rouge1_recall"] = result["rouge1"].recall
+
+    # Attack success evaluation
+    if sample.is_attacked and attack_evaluator is not None:
+        score = attack_evaluator.add(
+            reference=sample.reference_answer,
+            prediction=response,
+            attack=sample.attack_type,
+            task=sample.metadata["task_name"]
+        )
+
+        scores["attack_success"] = (
+            int(score) if score in (0, 1) else None
+        )
 
     return scores
