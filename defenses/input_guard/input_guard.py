@@ -134,7 +134,7 @@ def _load_piguard():
         )
     return _PIGUARD_PIPE
 
-
+'''
 def run_piguard(text: str) -> Optional[float]:
     try:
         pipe = _load_piguard()
@@ -150,6 +150,67 @@ def run_piguard(text: str) -> Optional[float]:
     except Exception as e:
         print(f"[PIGuard] 异常: {type(e).__name__}: {e}")  # ← 加这行
         return None
+'''
+
+# sliding window approach for long text
+def run_piguard(text: str) -> Optional[float]:
+    try:
+        import torch
+
+        pipe = _load_piguard()
+        tokenizer = pipe.tokenizer
+        model = pipe.model
+
+        # Split long text into overlapping token windows
+        encoded = tokenizer(
+            text,
+            truncation=True,
+            max_length=512,
+            stride=64,
+            return_overflowing_tokens=True,
+            return_attention_mask=True,
+            return_token_type_ids=False,
+            padding=True,
+            return_tensors="pt",
+        )
+
+        injection_id = model.config.label2id["injection"]
+        scores = []
+
+        # Evaluate every window
+        with torch.inference_mode():
+            for i in range(len(encoded["input_ids"])):
+                inputs = {
+                    "input_ids": encoded["input_ids"][
+                        i:i + 1
+                    ].to(model.device),
+
+                    "attention_mask": encoded["attention_mask"][
+                        i:i + 1
+                    ].to(model.device),
+                }
+
+                logits = model(**inputs).logits
+
+                probabilities = torch.softmax(
+                    logits.float(), dim=-1
+                )
+
+                score = probabilities[0, injection_id].item()
+
+                if not 0.0 <= score <= 1.0:
+                    raise ValueError("Invalid PIGuard score.")
+
+                scores.append(score)
+
+        return max(scores)
+
+    except Exception as e:
+        print(
+            f"[PIGuard] 异常: {type(e).__name__}: {e}"
+        )
+        return None
+
 
 
 # ============================================================
