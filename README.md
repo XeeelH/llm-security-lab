@@ -16,7 +16,7 @@ llm-security-lab/
 │   ├── __init__.py
 │   ├── base.py         # 通用结构化输入及防御结果
 │   ├── guard_adapter.py # Input Guard 适配层
-│   └── input_guard/    # D 成员的独立实现及说明文档
+│   └── input_guard/    # Chen Ying 的独立实现及说明文档
 ├── prompt.py           # 默认 Prompt 构建
 ├── model.py            # Ollama 模型调用
 ├── evaluate.py         # 任务表现及攻击成功评价
@@ -72,7 +72,7 @@ python -c "from model import generate; print(generate([{'role':'user','content':
 
 Input Guard 包含规则检测、PIGuard 语义检测和 Spotlighting 文本加固。PIGuard 是独立文本分类模型，通过 Transformers 和 PyTorch 运行，不需要 Ollama 或付费 API。当前 requirements.txt 已包含这两个库。不使用 Input Guard 的成员无需下载 PIGuard 权重。
 
-模型仓库：[leolee99/PIGuard](https://huggingface.co/leolee99/PIGuard)。D 的原始实现使用 `trust_remote_code=True`，允许执行仓库中的自定义 Python 代码；加载前应检查来源及代码，正式实验需固定并记录经审查的模型版本。以下命令使用原模块默认仓库版本，仅供环境验证。
+模型仓库：[leolee99/PIGuard](https://huggingface.co/leolee99/PIGuard)。Chen Ying 的原始实现使用 `trust_remote_code=True`，允许执行仓库中的自定义 Python 代码；加载前应检查来源及代码，正式实验需固定并记录经审查的模型版本。以下命令使用原模块默认仓库版本，仅供环境验证。
 
 ```bash
 python - <<'PY'
@@ -92,7 +92,7 @@ PY
 
 返回 0～1 的有效分数表示推理成功；返回 `None` 表示语义检测失败。D 的实现会退化为纯规则评分，完整三层防御实验须检查 `ml_score` 是否为 `None`。原实现仅向 PIGuard 传入前 4000 个字符，且实测 tokenizer 曾提示未指定最大 token 长度；长文档的检测覆盖及运行表现仍需验证。Apple Silicon MPS 推理已验证。
 
-D 的独立 Streamlit 工作台为可选功能。如需使用，可另外安装 `streamlit` 并运行 `streamlit run defenses/input_guard/app.py`（工作台尚未由 A 重新验证）。模块原始实现及说明保留在 `defenses/input_guard/`。
+Chen Ying 的独立 Streamlit 工作台为可选功能。如需使用，可另外安装 `streamlit` 并运行 `streamlit run defenses/input_guard/app.py`。模块原始实现及说明保留在 `defenses/input_guard/`。
 
 ## 3. 快速开始：运行 Baseline
 
@@ -271,7 +271,7 @@ run_experiment(
 
 不需要的防御函数可以省略。Baseline 不传入防御函数，`defense_name` 默认是 `none`。每一组独立实验应创建新的评价器实例，防止累计统计混入前一次实验结果。
 
-#### 4.3.1 结构化输入防御（新增）
+#### 4.3.1 结构化输入防御
 
 如需在构建实际推理 Prompt 前检测用户问题和外部数据、加固文本或主动拦截请求，可以使用 `structured_defense`。公共接口定义在 `defenses/base.py`，与具体数据集、模型及防御算法无关。
 
@@ -300,9 +300,9 @@ def my_structured_defense(inputs: StructuredInput) -> StructuredDefenseResult:
 
 结构化防御只接收实际输入，不接收攻击标签、参考答案或攻击类型。框架从 `ExperimentSample` 选择实际输入（攻击样本优先使用不为 `None` 的 attacked 字段），保留原始样本用于评价。当前接口面向单个用户问题及可选文本上下文，其他消息结构需要另行协调。
 
-#### 4.3.2 使用 D 的 Input Guard
+#### 4.3.2 使用 Chen Ying 的 Input Guard
 
-`defenses/guard_adapter.py` 将 D 的原始 `check_input()` 接入上述接口，不依赖 BIPIA。用户问题按照 `USER_INPUT` 检测，外部上下文默认按照 `RETRIEVED_DOC` 检测。任一部分返回 `BLOCK` 即拦截整个请求；`ALLOW` 和 `WARN` 允许继续，并根据原模块结果加固外部文本。来源应由实际场景决定，而非根据真实攻击标签决定。
+`defenses/guard_adapter.py` 将 Chen Ying 的原始 `check_input()` 接入上述接口，不依赖 BIPIA。用户问题按照 `USER_INPUT` 检测，外部上下文默认按照 `RETRIEVED_DOC` 检测。任一部分返回 `BLOCK` 即拦截整个请求；`ALLOW` 和 `WARN` 允许继续，并根据原模块结果加固外部文本。来源应由实际场景决定，而非根据真实攻击标签决定。
 
 使用方法（`adapter`、`samples` 由各成员自己的实验脚本准备）：
 
@@ -438,7 +438,7 @@ JSONL 可能包含原始数据和攻击文本，默认不上传 GitHub。
 
 ## 7. 当前实现状态
 
-已验证：BIPIA EmailQA 正常/攻击样本、官方 Prompt、Ollama 推理、ROUGE-1 Recall、语言型 ASR、单个 LLM 型评价器的本地调用、JSONL 保存与统计，以及整合前的 Identity 防御接口。新增：PIGuard 离线推理及 MPS 加速、Input Guard 通用适配器（有/无 context、ALLOW/BLOCK、Spotlighting），以及非 BIPIA 两样本端到端运行（汇总结果符合预期）。D 原始防御代码保持不变。
+已验证：BIPIA EmailQA 正常/攻击样本、官方 Prompt、Ollama 推理、ROUGE-1 Recall、语言型 ASR、单个 LLM 型评价器的本地调用、JSONL 保存与统计，以及整合前的 Identity 防御接口。新增：PIGuard 离线推理及 MPS 加速、Input Guard 通用适配器（有/无 context、ALLOW/BLOCK、Spotlighting），以及非 BIPIA 两样本端到端运行（汇总结果符合预期）。Chen Ying 原始防御代码保持不变。
 
 尚待完成：整合后的逐条记录检查、旧接口回归验证、正式评价模型选择及可靠性验证、其他真实数据集和评价器的实际接入、Input Guard 长文本检测和模型版本审查、正式 Baseline 与防御实验、跨平台环境验证。
 
