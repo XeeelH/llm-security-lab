@@ -107,6 +107,11 @@ with tab_single:
         c2.metric("规则分", r.rule_score)
         c3.metric("PIGuard 分", "N/A" if r.ml_score is None else r.ml_score)
         c4.metric("融合分", r.final_score)
+        if r.ml_score is None:
+            st.warning(
+                "PIGuard 语义检测失败，已降级为纯规则检测。"
+                "当前结果不代表完整三层防御。"
+            )
         st.caption(f"耗时 {cost:.1f} ms ｜ 命中规则：{r.matched_rules or '无'}")
         if r.hardened_text:
             st.markdown("**加固后文本**")
@@ -141,6 +146,15 @@ with tab_batch:
         if len(df_in) > 500:
             st.warning("一次超过 500 条会较慢，建议分批。仍将继续执行。")
         df_out = run_batch(df_in["text"].tolist(), source, apply_spot)
+        failed_count = int(df_out["ml_score"].isna().sum())
+
+        if failed_count > 0:
+            st.warning(
+                f"有 {failed_count}/{len(df_out)} 条样本的 "
+                "PIGuard 语义检测失败，已降级为纯规则检测。"
+                "当前汇总指标不代表完整三层防御的表现。"
+            )
+            
         if "label" in df_in.columns:
             df_out["label"] = df_in["label"].values
 
