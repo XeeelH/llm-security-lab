@@ -335,6 +335,22 @@ structured_defense = partial(
 
 仅在外部上下文确实来自工具时采用该来源配置。将配置后的函数传给 `run_experiment(structured_defense=...)` 即可。
 
+##### Input Guard 长文本处理与异常检查
+
+Input Guard 已支持基于 Token 的滑动窗口语义检测，能够处理超过单次模型输入长度限制的文档。
+
+公共实验框架通过 `defenses/guard_adapter.py` 对 PIGuard 检测结果执行严格检查：
+
+- 用户问题或外部上下文的 `ml_score` 为 `None` 时，抛出 `RuntimeError` 并终止实验。
+- `0.0` 是合法风险分数，不视为检测失败。
+- 不允许将降级为规则检测的结果混入完整三层防御实验。
+
+如果实验因检测故障中止，已生成的 JSONL 文件仅为部分实验记录，不应作为完整实验结果使用。
+
+Input Guard 同时提供独立的 Streamlit 可视化工作台，支持单条检测、批量检测、检测指标展示及结果导出。具体使用方式参见 [Input Guard 模块说明](defenses/input_guard/README.MD)。
+
+该模块为可选防御组件，不依赖 BIPIA，也不会影响未启用该模块的实验。
+
 #### 4.3.3 无 BIPIA 的端到端验证
 
 以下示例使用两条虚构校园问答样本。目的仅为验证接口，而非评估防御准确率。
