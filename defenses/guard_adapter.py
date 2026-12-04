@@ -32,6 +32,10 @@ def defend_input(
         source=SourceType.USER_INPUT,
         apply_spotlighting=apply_spotlighting,
     )
+    if query_result.ml_score is None:
+        raise RuntimeError(
+            "PIGuard failed to evaluate the user query."
+        )
 
     context_result = None
 
@@ -41,6 +45,10 @@ def defend_input(
             source=context_source,
             apply_spotlighting=apply_spotlighting,
         )
+        if context_result.ml_score is None:
+            raise RuntimeError(
+                "PIGuard failed to evaluate the context."
+            )
 
     blocked = query_result.action == Action.BLOCK
 
