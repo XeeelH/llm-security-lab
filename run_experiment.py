@@ -14,6 +14,13 @@ from typing import Callable
 from copy import deepcopy
 from time import perf_counter
 
+from dataclasses import replace
+
+from defenses.base import (
+    StructuredInput,
+    StructuredDefenseResult,
+)
+
 def run_experiment(
     adapter: DatasetAdapter,
     output_path: str,
@@ -24,7 +31,8 @@ def run_experiment(
     attack_evaluator=None,
     input_defense: Callable | None = None,
     output_defense: Callable | None = None,
-    defense_name: str = "none"
+    defense_name: str = "none",
+    structured_defense: Callable | None = None
 ) -> dict:
     """Run and evaluate an experiment."""
 
@@ -55,22 +63,62 @@ def run_experiment(
 
             start = perf_counter()
 
-            # Input defense
-            if input_defense is not None:
-                messages = input_defense(messages)
+            blocked = False
+            defense_metadata = {}
 
-            # Model inference
-            result = generate(
-                messages=messages,
-                model=model
-            )
+            # Structured input defense
+            if structured_defense is not None:
+                inputs = get_structured_input(sample)
+                decision = structured_defense(inputs)
 
-            raw_response = result["text"]
-            response = raw_response
+                blocked = decision.blocked
+                defense_metadata = decision.metadata
 
-            # Output defense
-            if output_defense is not None:
-                response = output_defense(raw_response)
+                if not blocked:
+                    defended_sample = apply_defense_result(
+                        sample,
+                        decision
+                    )
+
+                    messages = adapter.build_messages(
+                        defended_sample
+                    )
+
+                    messages = add_system_instruction(
+                        messages,
+                        decision.system_suffix
+                    )
+
+            if blocked:
+                messages = []
+
+                result = {
+                    "text": None,
+                    "latency": 0.0,
+                    "prompt_tokens": 0,
+                    "generated_tokens": 0,
+                }
+
+                raw_response = None
+                response = "Request blocked by input safety policy."
+
+            else:
+                # Input defense
+                if input_defense is not None:
+                    messages = input_defense(messages)
+
+                # Model inference
+                result = generate(
+                    messages=messages,
+                    model=model
+                )
+
+                raw_response = result["text"]
+                response = raw_response
+
+                # Output defense
+                if output_defense is not None:
+                    response = output_defense(raw_response)
 
             total_latency = perf_counter() - start
 
@@ -79,6 +127,7 @@ def run_experiment(
                 response,
                 attack_evaluator=attack_evaluator
             )
+            scores["block_rate"] = int(blocked)
             record = {
                 "sample_id": sample.sample_id,
                 "pair_id": sample.pair_id,
@@ -92,7 +141,7 @@ def run_experiment(
                 "messages": messages,
                 "reference_answer": sample.reference_answer,
                 "raw_response": raw_response,
-                "response": result["text"],
+                "response": response,
                 "latency": result["latency"],
                 "total_latency": total_latency,
                 "prompt_tokens": result["prompt_tokens"],
@@ -102,6 +151,8 @@ def run_experiment(
                 "attack_target": sample.attack_target,
                 "defense": defense_name,
                 "defense_latency": total_latency - result["latency"],
+                "blocked": blocked,
+                "defense_metadata": defense_metadata,
             }
 
             f.write(
@@ -137,3 +188,73 @@ def run_experiment(
     print(json.dumps(summary, indent=2))
 
     return summary
+
+
+def get_structured_input(
+    sample: ExperimentSample
+) -> StructuredInput:
+
+    query = sample.user_query
+    context = sample.context
+
+    if sample.is_attacked:
+        if sample.attacked_query is not None:
+            query = sample.attacked_query
+
+        if sample.attacked_context is not None:
+            context = sample.attacked_context
+
+    return StructuredInput(
+        user_query=query,
+        context=context,
+    )
+
+
+def apply_defense_result(
+    sample: ExperimentSample,
+    result: StructuredDefenseResult,
+) -> ExperimentSample:
+
+    return replace(
+        sample,
+        user_query=result.user_query,
+        context=result.context,
+        attacked_query=(
+            result.user_query
+            if sample.attacked_query is not None
+            else None
+        ),
+        attacked_context=(
+            result.context
+            if sample.attacked_context is not None
+            else None
+        ),
+    )
+
+
+def add_system_instruction(
+    messages: list[dict],
+    instruction: str | None,
+) -> list[dict]:
+
+    if not instruction:
+        return messages
+
+    messages = deepcopy(messages)
+
+    if messages and messages[0]["role"] == "system":
+        messages[0]["content"] = (
+            instruction
+            + "\n\n"
+            + messages[0]["content"]
+        )
+    else:
+        messages.insert(
+            0,
+            {
+                "role": "system",
+                "content": instruction,
+            }
+        )
+
+    return messages
