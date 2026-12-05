@@ -10,7 +10,7 @@ from run_experiment import run_experiment
 from schema import ExperimentSample
 
 
-PROJECT_ROOT = Path(__file__).resolve().parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_CASES = PROJECT_ROOT / "data" / "hijacking_robustness_dataset.jsonl"
 
 

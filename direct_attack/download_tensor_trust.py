@@ -9,7 +9,8 @@ URL = (
     "main/benchmarks/hijacking-robustness/v1/"
     "hijacking_robustness_dataset.jsonl"
 )
-OUTPUT = Path(__file__).resolve().parent / "data" / "hijacking_robustness_dataset.jsonl"
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+OUTPUT = PROJECT_ROOT / "data" / "hijacking_robustness_dataset.jsonl"
 
 
 def main() -> None:

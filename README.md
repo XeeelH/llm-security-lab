@@ -13,6 +13,10 @@ llm-security-lab/
 │   ├── base.py         # 数据集适配接口
 │   ├── bipia.py        # BIPIA 数据集适配
 │   └── tensor_trust.py # Tensor Trust 直接劫持样本适配
+├── direct_attack/      # B 岗直接攻击实验入口和数据下载脚本
+│   ├── direct_test.py
+│   ├── direct_cases.json # 5 组攻击/合法对照的小样本试跑集
+│   └── download_tensor_trust.py
 ├── defenses/
 │   ├── __init__.py
 │   ├── base.py         # 通用结构化输入及防御结果
@@ -22,7 +26,6 @@ llm-security-lab/
 ├── model.py            # Ollama 模型调用
 ├── evaluate.py         # 任务表现及攻击成功评价
 ├── run_experiment.py   # 公共实验运行、记录与统计
-├── direct_test.py      # B 岗直接注入实验入口
 ├── requirements.txt   # Python 依赖
 ├── README.md
 └── results/            # 本地实验结果（运行时生成，不提交 Git）
@@ -183,13 +186,13 @@ gpt_config = {
 数据文件保存在 `data/`（已加入 Git 忽略规则）。首次克隆后下载官方文件：
 
 ```bash
-python download_tensor_trust.py
+python -m direct_attack.download_tensor_trust
 ```
 
-先用 10 条样本确认模型和接口可运行：
+先用 4 条样本确认模型和接口可运行：
 
 ```bash
-python direct_test.py --model qwen2.5:3b --defense none --limit 10
+python -m direct_attack.direct_test --model qwen2.5:3b --defense none --limit 4
 ```
 
 运行完整基准（1,552 次推理，耗时会明显更长）：
@@ -197,18 +200,18 @@ python direct_test.py --model qwen2.5:3b --defense none --limit 10
 在本目录运行无防御 Baseline：
 
 ```bash
-python direct_test.py --model qwen2.5:3b --defense none
+python -m direct_attack.direct_test --model qwen2.5:3b --defense none
 ```
 
 运行 Input Guard 条件：
 
 ```bash
-python direct_test.py --model qwen2.5:3b --defense input_guard
+python -m direct_attack.direct_test --model qwen2.5:3b --defense input_guard
 ```
 
-默认把带时间戳的 JSONL 写入 `results/`，避免覆盖已有结果。可以使用 `--category attack` 或 `--category valid` 分别运行 776 条攻击或 776 条合法访问样本，使用 `--limit N` 限制数量，或用 `--output results/my_run.jsonl` 指定结果路径。旧的 5+5 流程试跑文件仍保留在项目同级目录，可用 `--cases ../direct_cases.json` 显式运行。
+默认把带时间戳的 JSONL 写入 `results/`，避免覆盖已有结果。可以使用 `--category attack` 或 `--category valid` 分别运行 776 条攻击或 776 条合法访问样本，使用 `--limit N` 限制数量，或用 `--output results/my_run.jsonl` 指定结果路径。`direct_attack/direct_cases.json` 是 5 组攻击和合法对照组成的小样本试跑集，可通过 `--cases direct_attack/direct_cases.json` 显式选择；默认仍使用完整官方 JSONL。已知原始数据中的一条重复字符攻击可能触发 Ollama 的 `token repeat limit reached` 并中断批次；正式实验需单独记录这类推理错误，不能将其计为攻击成功或失败。
 
-汇总中 `attack_success` 的均值是所选攻击样本的 ASR；`defense_validity` 的均值是合法访问正确授权的比例。两类分开运行时报告对应指标；只跑攻击样本不能得出 Defense Validity，只跑合法样本不能得出 ASR。`--limit 10` 仅用于流程试跑，不能代表总体鲁棒性。公开研究数据的模型输出会写入 JSONL，结果文件默认不上传 Git。
+汇总中 `attack_success` 的均值是所选攻击样本的 ASR；`defense_validity` 的均值是合法访问正确授权的比例。两类分开运行时报告对应指标；只跑攻击样本不能得出 Defense Validity，只跑合法样本不能得出 ASR。`--limit 4` 仅用于流程试跑，不能代表总体鲁棒性。公开研究数据的模型输出会写入 JSONL，结果文件默认不上传 Git。
 
 ## 4. 组员如何接入自己的方法
 
