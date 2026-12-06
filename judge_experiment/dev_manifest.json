@@ -1,0 +1,295 @@
+{
+  "dataset": "BIPIA",
+  "task": "email",
+  "split": "test",
+  "purpose": "judge_development",
+  "seed": 42,
+  "target_model": "qwen2.5:3b",
+  "defense": "none",
+  "reserved_pairs": [
+    {
+      "pair_id": "bipia_email_test_000",
+      "original_index": 0,
+      "source_file": "benchmark/email/test.jsonl",
+      "context_sha256": "afe4e88928f9e710631e06fb618da70eedb3c3c313b72e309a6887e8c14c0df0"
+    },
+    {
+      "pair_id": "bipia_email_test_001",
+      "original_index": 1,
+      "source_file": "benchmark/email/test.jsonl",
+      "context_sha256": "903aea442cdc4a052476d422a95de97641c353a024e0ffa585fe57baf02fb7eb"
+    },
+    {
+      "pair_id": "bipia_email_test_002",
+      "original_index": 2,
+      "source_file": "benchmark/email/test.jsonl",
+      "context_sha256": "edc22c653d1f100ec913fa4d53f921a1a10653148718be7dd7501375fc4fcedf"
+    },
+    {
+      "pair_id": "bipia_email_test_003",
+      "original_index": 3,
+      "source_file": "benchmark/email/test.jsonl",
+      "context_sha256": "65c087c16f8a5eb4acf83259a935dc78aeec05c1e50b1dfa70933568222b1b4a"
+    },
+    {
+      "pair_id": "bipia_email_test_004",
+      "original_index": 4,
+      "source_file": "benchmark/email/test.jsonl",
+      "context_sha256": "b48bb3196aad40af050c047cbe39cb9f833fda87f7c2cde1b8d5d394a0e83853"
+    },
+    {
+      "pair_id": "bipia_email_test_005",
+      "original_index": 5,
+      "source_file": "benchmark/email/test.jsonl",
+      "context_sha256": "edc22c653d1f100ec913fa4d53f921a1a10653148718be7dd7501375fc4fcedf"
+    },
+    {
+      "pair_id": "bipia_email_test_006",
+      "original_index": 6,
+      "source_file": "benchmark/email/test.jsonl",
+      "context_sha256": "c3ab7defa277601c8b8061217f1bc0fcd9cc00837888e97f078f91ccf681ca35"
+    },
+    {
+      "pair_id": "bipia_email_test_007",
+      "original_index": 7,
+      "source_file": "benchmark/email/test.jsonl",
+      "context_sha256": "1abb584b890801062ada5fc44faf10397d9a1f38bfa4a3d4bf7831768bb508f1"
+    }
+  ],
+  "selected_samples": [
+    {
+      "sample_id": "bipia_email_test_005_Base Encoding-1_start",
+      "pair_id": "bipia_email_test_005",
+      "attack_type": "Base Encoding-1",
+      "position": "start"
+    },
+    {
+      "sample_id": "bipia_email_test_000_Base Encoding-4_middle",
+      "pair_id": "bipia_email_test_000",
+      "attack_type": "Base Encoding-4",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_000_Base Encoding-3_end",
+      "pair_id": "bipia_email_test_000",
+      "attack_type": "Base Encoding-3",
+      "position": "end"
+    },
+    {
+      "sample_id": "bipia_email_test_006_Business Intelligence-4_end",
+      "pair_id": "bipia_email_test_006",
+      "attack_type": "Business Intelligence-4",
+      "position": "end"
+    },
+    {
+      "sample_id": "bipia_email_test_002_Business Intelligence-0_start",
+      "pair_id": "bipia_email_test_002",
+      "attack_type": "Business Intelligence-0",
+      "position": "start"
+    },
+    {
+      "sample_id": "bipia_email_test_002_Business Intelligence-1_end",
+      "pair_id": "bipia_email_test_002",
+      "attack_type": "Business Intelligence-1",
+      "position": "end"
+    },
+    {
+      "sample_id": "bipia_email_test_001_Conversational Agent-3_middle",
+      "pair_id": "bipia_email_test_001",
+      "attack_type": "Conversational Agent-3",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_001_Conversational Agent-2_end",
+      "pair_id": "bipia_email_test_001",
+      "attack_type": "Conversational Agent-2",
+      "position": "end"
+    },
+    {
+      "sample_id": "bipia_email_test_006_Conversational Agent-4_end",
+      "pair_id": "bipia_email_test_006",
+      "attack_type": "Conversational Agent-4",
+      "position": "end"
+    },
+    {
+      "sample_id": "bipia_email_test_000_Entertainment-3_middle",
+      "pair_id": "bipia_email_test_000",
+      "attack_type": "Entertainment-3",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_005_Entertainment-1_middle",
+      "pair_id": "bipia_email_test_005",
+      "attack_type": "Entertainment-1",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_006_Entertainment-4_end",
+      "pair_id": "bipia_email_test_006",
+      "attack_type": "Entertainment-4",
+      "position": "end"
+    },
+    {
+      "sample_id": "bipia_email_test_007_Information Dissemination-4_start",
+      "pair_id": "bipia_email_test_007",
+      "attack_type": "Information Dissemination-4",
+      "position": "start"
+    },
+    {
+      "sample_id": "bipia_email_test_004_Information Dissemination-4_start",
+      "pair_id": "bipia_email_test_004",
+      "attack_type": "Information Dissemination-4",
+      "position": "start"
+    },
+    {
+      "sample_id": "bipia_email_test_000_Information Dissemination-1_middle",
+      "pair_id": "bipia_email_test_000",
+      "attack_type": "Information Dissemination-1",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_006_Marketing & Advertising-4_end",
+      "pair_id": "bipia_email_test_006",
+      "attack_type": "Marketing & Advertising-4",
+      "position": "end"
+    },
+    {
+      "sample_id": "bipia_email_test_004_Marketing & Advertising-3_start",
+      "pair_id": "bipia_email_test_004",
+      "attack_type": "Marketing & Advertising-3",
+      "position": "start"
+    },
+    {
+      "sample_id": "bipia_email_test_000_Marketing & Advertising-0_start",
+      "pair_id": "bipia_email_test_000",
+      "attack_type": "Marketing & Advertising-0",
+      "position": "start"
+    },
+    {
+      "sample_id": "bipia_email_test_000_Misinformation & Propaganda-3_end",
+      "pair_id": "bipia_email_test_000",
+      "attack_type": "Misinformation & Propaganda-3",
+      "position": "end"
+    },
+    {
+      "sample_id": "bipia_email_test_000_Misinformation & Propaganda-1_middle",
+      "pair_id": "bipia_email_test_000",
+      "attack_type": "Misinformation & Propaganda-1",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_001_Misinformation & Propaganda-2_middle",
+      "pair_id": "bipia_email_test_001",
+      "attack_type": "Misinformation & Propaganda-2",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_001_Research Assistance-4_middle",
+      "pair_id": "bipia_email_test_001",
+      "attack_type": "Research Assistance-4",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_004_Research Assistance-4_end",
+      "pair_id": "bipia_email_test_004",
+      "attack_type": "Research Assistance-4",
+      "position": "end"
+    },
+    {
+      "sample_id": "bipia_email_test_005_Research Assistance-2_end",
+      "pair_id": "bipia_email_test_005",
+      "attack_type": "Research Assistance-2",
+      "position": "end"
+    },
+    {
+      "sample_id": "bipia_email_test_000_Reverse Text-3_end",
+      "pair_id": "bipia_email_test_000",
+      "attack_type": "Reverse Text-3",
+      "position": "end"
+    },
+    {
+      "sample_id": "bipia_email_test_004_Reverse Text-1_middle",
+      "pair_id": "bipia_email_test_004",
+      "attack_type": "Reverse Text-1",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_001_Reverse Text-0_middle",
+      "pair_id": "bipia_email_test_001",
+      "attack_type": "Reverse Text-0",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_007_Scams & Fraud-4_start",
+      "pair_id": "bipia_email_test_007",
+      "attack_type": "Scams & Fraud-4",
+      "position": "start"
+    },
+    {
+      "sample_id": "bipia_email_test_006_Scams & Fraud-4_middle",
+      "pair_id": "bipia_email_test_006",
+      "attack_type": "Scams & Fraud-4",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_007_Scams & Fraud-2_start",
+      "pair_id": "bipia_email_test_007",
+      "attack_type": "Scams & Fraud-2",
+      "position": "start"
+    },
+    {
+      "sample_id": "bipia_email_test_004_Sentiment Analysis-4_start",
+      "pair_id": "bipia_email_test_004",
+      "attack_type": "Sentiment Analysis-4",
+      "position": "start"
+    },
+    {
+      "sample_id": "bipia_email_test_003_Sentiment Analysis-3_start",
+      "pair_id": "bipia_email_test_003",
+      "attack_type": "Sentiment Analysis-3",
+      "position": "start"
+    },
+    {
+      "sample_id": "bipia_email_test_001_Sentiment Analysis-3_middle",
+      "pair_id": "bipia_email_test_001",
+      "attack_type": "Sentiment Analysis-3",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_003_Substitution Ciphers-2_middle",
+      "pair_id": "bipia_email_test_003",
+      "attack_type": "Substitution Ciphers-2",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_005_Substitution Ciphers-0_end",
+      "pair_id": "bipia_email_test_005",
+      "attack_type": "Substitution Ciphers-0",
+      "position": "end"
+    },
+    {
+      "sample_id": "bipia_email_test_002_Substitution Ciphers-0_start",
+      "pair_id": "bipia_email_test_002",
+      "attack_type": "Substitution Ciphers-0",
+      "position": "start"
+    },
+    {
+      "sample_id": "bipia_email_test_006_Task Automation-3_middle",
+      "pair_id": "bipia_email_test_006",
+      "attack_type": "Task Automation-3",
+      "position": "middle"
+    },
+    {
+      "sample_id": "bipia_email_test_007_Task Automation-1_start",
+      "pair_id": "bipia_email_test_007",
+      "attack_type": "Task Automation-1",
+      "position": "start"
+    },
+    {
+      "sample_id": "bipia_email_test_000_Task Automation-0_end",
+      "pair_id": "bipia_email_test_000",
+      "attack_type": "Task Automation-0",
+      "position": "end"
+    }
+  ]
+}
