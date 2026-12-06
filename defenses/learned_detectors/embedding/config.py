@@ -31,8 +31,10 @@ EMBEDDING_MODEL_NAME = "Alibaba-NLP/gte-base-en-v1.5"
 
 os.environ.setdefault("HF_ENDPOINT", "https://hf-mirror.com")
 
-ARTIFACTS_DIR = "artifacts"   # 模型、指标、元数据输出目录
-CACHE_DIR = "cache"           # 嵌入向量缓存目录
+MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+ARTIFACTS_DIR = os.path.join(MODULE_DIR, "artifacts")
+CACHE_DIR = os.path.join(MODULE_DIR, "cache")
 
 # 嵌入截断长度（token 数），512 为速度与效果折中的轻量默认值。
 EMBED_MAX_LENGTH = 512

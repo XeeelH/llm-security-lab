@@ -18,7 +18,7 @@ import hashlib
 from typing import List
 
 # config 须在 torch/transformers 之前导入，确保 HF 镜像设置生效
-import config
+from . import config
 
 import numpy as np
 import torch

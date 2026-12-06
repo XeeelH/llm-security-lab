@@ -12,7 +12,7 @@ import os
 from typing import List, Tuple
 
 # config 须在 datasets 之前导入，确保 HF 镜像设置生效
-import config
+from . import config
 
 from datasets import load_dataset, get_dataset_config_names
 

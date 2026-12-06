@@ -11,7 +11,7 @@ from typing import List, Tuple
 
 from datasets import Dataset
 
-import config
+from . import config
 
 
 def normalize_label(value) -> int:
