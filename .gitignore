@@ -1,0 +1,39 @@
+# Python virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Environment variables and secrets
+.env
+.env.*
+!.env.example
+
+# macOS
+.DS_Store
+
+# IDE
+.vscode/
+.idea/
+
+# Experiment logs
+*.log
+
+# Local datasets
+data/
+
+# Experiment outputs
+results/
+
+# Model files
+*.gguf
+*.safetensors
+
+# Learned detector artifacts
+defenses/learned_detectors/embedding/artifacts/
+defenses/learned_detectors/embedding/cache/
+defenses/learned_detectors/lora/lora_adapter/
+defenses/learned_detectors/lora/output/
