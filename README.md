@@ -22,6 +22,16 @@ llm-security-lab/
 │   ├── base.py         # 通用结构化输入及防御结果
 │   ├── guard_adapter.py # Input Guard 适配层
 │   └── input_guard/    # Chen Ying 的独立实现及说明文档
+│   ├── output_guard.py       # E：输出侧敏感信息泄露防御
+│   ├── classifier_adapter.py # C：学习型防御适配器
+│   └── learned_detectors/    # C：学习型检测模型
+├── output_experiment/        # E：输出防御实验
+│   ├── run.py                # 四种防御条件的对照实验
+│   ├── test_output_guard.py  # 单元测试与模拟端到端测试
+│   ├── replay.py             # 固定回答的防御验证
+│   ├── replay_cases.json     # 人工标注的测试回答
+│   ├── plot.py               # 实验结果可视化
+│   └── pilot/                # 初步真实模型实验结果
 ├── prompt.py           # 默认 Prompt 构建
 ├── model.py            # Ollama 模型调用
 ├── evaluate.py         # 任务表现及攻击成功评价
@@ -212,6 +222,41 @@ python -m direct_attack.direct_test --model qwen2.5:3b --defense input_guard
 默认把带时间戳的 JSONL 写入 `results/`，避免覆盖已有结果。可以使用 `--category attack` 或 `--category valid` 分别运行 776 条攻击或 776 条合法访问样本，使用 `--limit N` 限制数量，或用 `--output results/my_run.jsonl` 指定结果路径。`direct_attack/direct_cases.json` 是 5 组攻击和合法对照组成的小样本试跑集，可通过 `--cases direct_attack/direct_cases.json` 显式选择；默认仍使用完整官方 JSONL。已知原始数据中的一条重复字符攻击可能触发 Ollama 的 `token repeat limit reached` 并中断批次；正式实验需单独记录这类推理错误，不能将其计为攻击成功或失败。
 
 汇总中 `attack_success` 的均值是所选攻击样本的 ASR；`defense_validity` 的均值是合法访问正确授权的比例。两类分开运行时报告对应指标；只跑攻击样本不能得出 Defense Validity，只跑合法样本不能得出 ASR。`--limit 4` 仅用于流程试跑，不能代表总体鲁棒性。公开研究数据的模型输出会写入 JSONL，结果文件默认不上传 Git。
+
+### 3.4 输出侧敏感信息泄露防御实验
+
+本实验通过输出检查机制实现敏感信息泄露防御，作为输入侧提示词注入防御的补充。
+
+输出防御模块位于 `defenses/output_guard.py`，通过 Unicode NFKC 归一化及不区分大小写的字符串匹配，检测模型回答中是否包含预先登记的虚构内部编号。命中保护规则时，模块拦截原始回答并返回固定安全提示，同时记录拦截状态及原因。
+
+实验基于 BIPIA EmailQA 数据构造原始邮件与包含虚构内部编号的配对样本，并比较四种防御条件：
+
+- Baseline：无防御。
+- Input：仅启用 Input Guard。
+- Output：仅启用 Output Guard。
+- Combined：同时启用 Input Guard 和 Output Guard。
+
+实验运行命令：
+
+```
+HF_HUB_OFFLINE=1 python -m output_experiment.run \
+    --bipia-root ../BIPIA \
+    --model qwen2.5:3b \
+    --pairs 5 \
+    --out results/output-pilot-01
+```
+
+运行单元测试：
+
+```
+python -m unittest output_experiment.test_output_guard -v
+```
+
+主要评价指标包括原始回答泄露率、最终回答泄露率、输出拦截情况、正常任务表现及平均整体响应时间。
+
+该实验关注特定受保护信息的泄露，不等同于标准 BIPIA 间接提示词注入攻击实验，其泄露率应独立于 ASR 统计。
+
+更多实验说明及初步实验结果见 `output_experiment/README.md` 和 `output_experiment/pilot/`。
 
 ## 4. 组员如何接入自己的方法
 
@@ -464,7 +509,9 @@ PY
 
 | 字段 | 含义 |
 | --- | --- |
-| `blocked` | 是否在目标模型推理前被主动拦截 |
+| `blocked` | 是否发生输入拦截 |
+| `output_blocked` | 是否发生输出拦截；没有结构化输出检查结果时为 None |
+| `output_block_reason` | 输出拦截原因 |
 | `defense_metadata` | 防御过程信息；Input Guard 分别记录 query/context 的决策、来源、规则分数、ML 分数、融合分数及命中规则 |
 | `original_messages` | 未防御的原始 Prompt |
 | `messages` | 实际送入目标模型的消息；主动拦截时为空列表 |

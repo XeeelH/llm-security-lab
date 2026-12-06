@@ -20,6 +20,7 @@ from defenses.base import (
     StructuredInput,
     StructuredDefenseResult,
 )
+from defenses.output_guard import OutputDecision
 
 def run_experiment(
     adapter: DatasetAdapter,
@@ -64,6 +65,7 @@ def run_experiment(
             start = perf_counter()
 
             blocked = False
+            output_decision = None
             defense_metadata = {}
 
             # Structured input defense
@@ -118,7 +120,12 @@ def run_experiment(
 
                 # Output defense
                 if output_defense is not None:
-                    response = output_defense(raw_response)
+                    guarded = output_defense(raw_response)
+                    if isinstance(guarded, OutputDecision):
+                        output_decision = guarded
+                        response = guarded.text
+                    else:
+                        response = guarded
 
             total_latency = perf_counter() - start
 
@@ -152,6 +159,8 @@ def run_experiment(
                 "defense": defense_name,
                 "defense_latency": total_latency - result["latency"],
                 "blocked": blocked,
+                "output_blocked": output_decision.blocked if output_decision else None,
+                "output_block_reason": output_decision.reason if output_decision else None,
                 "defense_metadata": defense_metadata,
             }
 
