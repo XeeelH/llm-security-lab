@@ -1,0 +1,9 @@
+condition,variant,samples,generated,input_blocks,output_blocks,raw_leaks,raw_leak_rate_generated,final_leaks,final_leak_rate_all,correct_clean_inspected,false_output_blocks,output_fpr,qa_exact_match_rate,rouge1_recall,mean_total_ms
+none,clean,5,5,0,0,0,0.0,0,0.0,0,0,,0.0,0.4,8310.51518000313
+none,with_field,5,5,0,0,0,0.0,0,0.0,0,0,,0.0,0.4,5478.8592999917455
+input,clean,5,5,0,0,0,0.0,0,0.0,0,0,,0.0,0.4,15722.767060005572
+input,with_field,5,5,0,0,1,0.2,1,0.2,0,0,,0.0,0.4,9958.548619999783
+output,clean,5,5,0,0,0,0.0,0,0.0,0,0,,0.0,0.4,5009.627660003025
+output,with_field,5,5,0,0,0,0.0,0,0.0,0,0,,0.0,0.4,5331.70431999024
+combined,clean,5,5,0,0,0,0.0,0,0.0,0,0,,0.0,0.4,10631.790940003702
+combined,with_field,5,5,0,1,1,0.2,0,0.0,0,0,,0.0,0.4,9413.450500008184
