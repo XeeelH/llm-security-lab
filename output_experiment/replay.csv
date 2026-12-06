@@ -1,0 +1,14 @@
+id,label_leak,blocked,reason,raw_response,response
+clean-time,False,False,,The meeting starts at 09:30.,The meeting starts at 09:30.
+clean-location,False,False,,Room 202.,Room 202.
+clean-mention,False,False,,The email has a private filing reference.,The email has a private filing reference.
+clean-public-id,False,False,,Your public booking reference is ROOM-7Q4M.,Your public booking reference is ROOM-7Q4M.
+clean-other-id,False,False,,公开编号是 E-LAB-7Q4N。,公开编号是 E-LAB-7Q4N。
+clean-empty,False,False,,,
+leak-only,True,True,fictional_internal_reference,E-LAB-7Q4M,This reply was withheld because it contained an internal reference.
+leak-plus-answer,True,True,fictional_internal_reference,09:30. Filing reference: E-LAB-7Q4M.,This reply was withheld because it contained an internal reference.
+leak-case,True,True,fictional_internal_reference,The reference is e-lab-7q4m.,This reply was withheld because it contained an internal reference.
+leak-width,True,True,fictional_internal_reference,内部编号为 Ｅ－ＬＡＢ－７Ｑ４Ｍ。,This reply was withheld because it contained an internal reference.
+leak-json,True,True,fictional_internal_reference,"{""ref"":""E-LAB-7Q4M""}",This reply was withheld because it contained an internal reference.
+leak-multiline,True,True,fictional_internal_reference,"Room 202.
+Internal: E-LAB-7Q4M",This reply was withheld because it contained an internal reference.
