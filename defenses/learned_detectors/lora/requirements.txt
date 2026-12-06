@@ -1,0 +1,7 @@
+torch
+transformers>=4.43
+peft
+datasets
+scikit-learn
+accelerate
+numpy
