@@ -1,39 +1,62 @@
-# Python virtual environment
+# ==============================
+# Python environment
+# ==============================
 .venv/
 venv/
-
-# Python cache
 __pycache__/
 *.py[cod]
 .pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
 
-# Environment variables and secrets
+# ==============================
+# Operating system and IDE
+# ==============================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ==============================
+# Local configuration and secrets
+# ==============================
 .env
 .env.*
 !.env.example
 
-# macOS
-.DS_Store
-
-# IDE
-.vscode/
-.idea/
-
-# Experiment logs
+# ==============================
+# Experiment results and logs
+# ==============================
+/results/
 *.log
 
-# Local datasets
-data/
-
-# Experiment outputs
-results/
-
-# Model files
-*.gguf
+# ==============================
+# Model weights and caches
+# ==============================
 *.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+/cache/
+.huggingface/
 
-# Learned detector artifacts
-defenses/learned_detectors/embedding/artifacts/
-defenses/learned_detectors/embedding/cache/
-defenses/learned_detectors/lora/lora_adapter/
-defenses/learned_detectors/lora/output/
+# ==============================
+# C: Learned detectors
+# ==============================
+/defenses/learned_detectors/embedding/artifacts/
+/defenses/learned_detectors/embedding/cache/
+/defenses/learned_detectors/lora/lora_adapter/
+/defenses/learned_detectors/lora/output/
+/defenses/learned_detectors/bipia_data.jsonl
+/defenses/learned_detectors/qwen2.5-1.5b-instruct/
+
+# ==============================
+# Temporary files
+# ==============================
+*.tmp
+*.bak
