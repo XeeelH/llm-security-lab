@@ -27,10 +27,13 @@ from sklearn.metrics import (accuracy_score, classification_report,
                               roc_auc_score)
 from sklearn.model_selection import train_test_split
 
-import config
-from data_loader import load_dataset_texts_labels
-from embedder import (GTEEmbedder, load_embedding_cache,
-                     save_embedding_cache)
+from . import config
+from .data_loader import load_dataset_texts_labels
+from .embedder import (
+    GTEEmbedder,
+    load_embedding_cache,
+    save_embedding_cache,
+)
 
 
 def embed_with_cache(embedder: GTEEmbedder, texts: List[str],
@@ -148,11 +151,11 @@ def save_artifacts(models: dict, metrics_list: List[dict],
     if "xgboost" in models:
         path = os.path.join(config.ARTIFACTS_DIR, "xgb_model.json")
         models["xgboost"].save_model(path)
-        model_paths["xgboost"] = path
+        model_paths["xgboost"] = os.path.basename(path)
     if "lightgbm" in models:
         path = os.path.join(config.ARTIFACTS_DIR, "lgbm_model.txt")
         models["lightgbm"].booster_.save_model(path)
-        model_paths["lightgbm"] = path
+        model_paths["lightgbm"] = os.path.basename(path)
 
     best = max(metrics_list, key=lambda m: m["f1"])
     metadata = {

@@ -35,8 +35,10 @@ LOCAL_DATA_FILE = os.path.join(
 # 是否把 context 与 user_intent 拼接为一条输入文本
 COMBINE_INTENT = True
 
-OUTPUT_DIR = "output"          # 训练检查点输出目录
-ADAPTER_DIR = "lora_adapter"   # 最终 LoRA 适配器保存目录
+MODULE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+OUTPUT_DIR = os.path.join(MODULE_DIR, "output")
+ADAPTER_DIR = os.path.join(MODULE_DIR, "lora_adapter")
 
 # ------------------------------------------------------------
 # 模型输入

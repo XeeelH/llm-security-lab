@@ -26,8 +26,8 @@ import lightgbm as lgb
 import numpy as np
 import xgboost as xgb
 
-import config
-from embedder import GTEEmbedder
+from . import config
+from .embedder import GTEEmbedder
 
 
 class IPIPredictor:
@@ -64,7 +64,13 @@ class IPIPredictor:
             self.metadata = json.load(f)
 
         self.backend = model_name or self.metadata["best_model"]
-        model_path = self.metadata["model_paths"][self.backend]
+        saved_path = self.metadata["model_paths"][self.backend]
+
+        model_filename = os.path.basename(
+            saved_path.replace("\\", "/")
+        )
+
+        model_path = os.path.join(artifacts_dir, model_filename)
         if self.backend == "xgboost":
             self.model = xgb.XGBClassifier()
             self.model.load_model(model_path)

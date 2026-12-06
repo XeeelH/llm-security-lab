@@ -25,9 +25,9 @@ import os
 
 # 注意：config / data_loader 必须在 transformers、peft 之前导入，
 # 否则 HF_ENDPOINT 镜像设置在 huggingface_hub 读到之前不生效。
-import config
-from data_loader import build_train_valid_datasets
-from model_loader import load_qwen2_seq_cls_model
+from . import config
+from .data_loader import build_train_valid_datasets
+from .model_loader import load_qwen2_seq_cls_model
 
 import numpy as np
 import torch

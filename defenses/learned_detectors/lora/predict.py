@@ -14,8 +14,8 @@ import os
 from typing import List
 
 # config 须在 peft/transformers 之前导入，确保 HF 镜像设置生效
-import config
-from model_loader import load_qwen2_seq_cls_model
+from . import config
+from .model_loader import load_qwen2_seq_cls_model
 
 import torch
 from peft import PeftModel
