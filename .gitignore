@@ -1,0 +1,62 @@
+# ==============================
+# Python environment
+# ==============================
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+build/
+dist/
+
+# ==============================
+# Operating system and IDE
+# ==============================
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# ==============================
+# Local configuration and secrets
+# ==============================
+.env
+.env.*
+!.env.example
+
+# ==============================
+# Experiment results and logs
+# ==============================
+/results/
+*.log
+
+# ==============================
+# Model weights and caches
+# ==============================
+*.safetensors
+*.bin
+*.pt
+*.pth
+*.ckpt
+*.gguf
+/cache/
+.huggingface/
+
+# ==============================
+# C: Learned detectors
+# ==============================
+/defenses/learned_detectors/embedding/artifacts/
+/defenses/learned_detectors/embedding/cache/
+/defenses/learned_detectors/lora/lora_adapter/
+/defenses/learned_detectors/lora/output/
+/defenses/learned_detectors/bipia_data.jsonl
+/defenses/learned_detectors/qwen2.5-1.5b-instruct/
+
+# ==============================
+# Temporary files
+# ==============================
+*.tmp
+*.bak
