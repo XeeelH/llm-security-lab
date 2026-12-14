@@ -9,7 +9,7 @@ def generate(
     # "localhost" to a fake IP (for example 198.18.x.x).
     base_url: str = "http://127.0.0.1:11434",
     temperature: float = 0.0,
-    timeout: int = 120
+    timeout: int = 600
 ) -> dict:
     """Generate a response using the Ollama API."""
 

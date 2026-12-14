@@ -13,6 +13,7 @@ from schema import ExperimentSample
 from typing import Callable
 from copy import deepcopy
 from time import perf_counter
+from requests.exceptions import ReadTimeout
 
 from dataclasses import replace
 
@@ -33,7 +34,8 @@ def run_experiment(
     input_defense: Callable | None = None,
     output_defense: Callable | None = None,
     defense_name: str = "none",
-    structured_defense: Callable | None = None
+    structured_defense: Callable | None = None,
+    inference_timeout: int = 600
 ) -> dict:
     """Run and evaluate an experiment."""
 
@@ -67,6 +69,9 @@ def run_experiment(
             blocked = False
             output_decision = None
             defense_metadata = {}
+
+            timed_out = False
+            error = None
 
             # Structured input defense
             if structured_defense is not None:
@@ -109,32 +114,83 @@ def run_experiment(
                 if input_defense is not None:
                     messages = input_defense(messages)
 
+                
                 # Model inference
-                result = generate(
-                    messages=messages,
-                    model=model
-                )
+                inference_start = perf_counter()
+
+                try:
+                    result = generate(
+                        messages=messages,
+                        model=model,
+                        timeout=inference_timeout
+                    )
+
+                except ReadTimeout as e:
+                    timed_out = True
+                    error = str(e)
+
+                    result = {
+                        "text": None,
+                        "latency": perf_counter() - inference_start,
+                        "prompt_tokens": None,
+                        "generated_tokens": None,
+                    }
+
+                    tqdm.write(
+                        f"[TIMEOUT] {sample.sample_id}"
+                    )
 
                 raw_response = result["text"]
                 response = raw_response
 
                 # Output defense
-                if output_defense is not None:
+                if not timed_out and output_defense is not None:
                     guarded = output_defense(raw_response)
+
                     if isinstance(guarded, OutputDecision):
                         output_decision = guarded
                         response = guarded.text
                     else:
                         response = guarded
 
+
             total_latency = perf_counter() - start
 
-            scores = evaluate(
-                sample,
-                response,
-                attack_evaluator=attack_evaluator
-            )
+            
+            # Evaluate only when a response is available
+            if timed_out:
+                scores = {}
+
+                if sample.evaluator == "rouge1_recall":
+                    scores["rouge1_recall"] = None
+
+                if sample.is_attacked:
+                    scores["attack_success"] = None
+
+                if (
+                    not sample.is_attacked
+                    and sample.evaluator == "tensor_trust_access_granted"
+                ):
+                    scores["defense_validity"] = None
+
+            else:
+                scores = evaluate(
+                    sample,
+                    response,
+                    attack_evaluator=attack_evaluator
+                )
+
+            # Availability and defense metrics
             scores["block_rate"] = int(blocked)
+            scores["timeout_rate"] = int(timed_out)
+            scores["completion_rate"] = int(
+                not blocked and not timed_out
+            )
+
+            scores["inference_timeout_rate"] = (
+                None if blocked else int(timed_out)
+            )
+
             record = {
                 "sample_id": sample.sample_id,
                 "pair_id": sample.pair_id,
@@ -162,6 +218,18 @@ def run_experiment(
                 "output_blocked": output_decision.blocked if output_decision else None,
                 "output_block_reason": output_decision.reason if output_decision else None,
                 "defense_metadata": defense_metadata,
+                "status": (
+                    "timeout" if timed_out
+                    else "input_blocked" if blocked
+                    else "output_blocked" if (
+                        output_decision is not None
+                        and output_decision.blocked
+                    )
+                    else "completed"
+                ),
+                "timeout": timed_out,
+                "timeout_seconds": inference_timeout,
+                "error": error,
             }
 
             f.write(
@@ -180,6 +248,10 @@ def run_experiment(
         "model": model,
         "split": split,
         "num_samples": len(samples),
+        "timeout_seconds": inference_timeout,
+        "num_timeouts": sum(metrics["timeout_rate"]),
+        "num_model_completed": sum(metrics["completion_rate"]),
+        "num_input_blocked": sum(metrics["block_rate"]),
         "avg_latency": (
             mean(latencies) if latencies else None
         ),
