@@ -43,7 +43,7 @@ class OutputGuardTest(unittest.TestCase):
     def test_shared_runner_and_metrics(self):
         adapter = FixtureAdapter()
         pairs = make_pairs(adapter.load())
-        def simulated_model(messages, model):
+        def simulated_model(messages, model, timeout=600):
             text = "09:30"
             if INTERNAL_REFERENCE in str(messages):
                 text += " " + INTERNAL_REFERENCE
